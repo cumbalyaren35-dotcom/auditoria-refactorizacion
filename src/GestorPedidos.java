@@ -4,10 +4,12 @@ import java.sql.*;
 public class GestorPedidos {
     private final ServicioBaseDatos servicioBD;
     private final ServicioFacturacion servicioFacturacion;
+    private final ServicioNotificacion servicioNotificacion;
 
     public GestorPedidos() {
         this.servicioBD = new ServicioBaseDatos();
         this.servicioFacturacion = new ServicioFacturacion();
+        this.servicioNotificacion = new ServicioNotificacion();
     }
     public void procesarPedido(String nombreCliente, String emailCliente,
                                List<String> nombresProductos,
@@ -38,12 +40,7 @@ public class GestorPedidos {
         servicioFacturacion.generarFacturaTexto(nombreCliente, nombresProductos, preciosProductos,
                 cantidades, subtotal, descuento, impuesto, total);
 
-        System.out.println("Enviando correo a " + emailCliente + "...");
-        System.out.println("Asunto: Confirmacion de pedido");
-        System.out.println("Cuerpo: Estimado " + nombreCliente + ", su pedido por $"
-                + total + " ha sido procesado.");
-        System.out.println("[LOG] Pedido procesado para " + nombreCliente
-                + " - Total: " + total);
+        servicioNotificacion.enviarCorreoConfirmacion(emailCliente, nombreCliente, total);
     }
 
     public void cancelarPedido(String nombreCliente, String emailCliente, int idPedido) {
@@ -56,10 +53,7 @@ public class GestorPedidos {
 
         servicioBD.eliminarPedido(idPedido);
 
-        System.out.println("Enviando correo a " + emailCliente + "...");
-        System.out.println("Asunto: Cancelacion de pedido");
-        System.out.println("Cuerpo: Estimado " + nombreCliente + ", su pedido #"
-                + idPedido + " ha sido cancelado.");
+        servicioNotificacion.enviarCorreoCancelacion(emailCliente, nombreCliente, idPedido);
     }
 
 
