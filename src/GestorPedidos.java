@@ -2,14 +2,9 @@ import java.util.*;
 import java.io.*;
 import java.sql.*;
 public class GestorPedidos {
-    private Connection conexionBD;
+    private final ServicioBaseDatos servicioBD;
     public GestorPedidos() {
-        try {
-            this.conexionBD = DriverManager.getConnection(
-                    "jdbc:mysql://localhost:3306/tienda", "root", "y4r3n345");
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+        this.servicioBD = new ServicioBaseDatos();
     }
     public void procesarPedido(String nombreCliente, String emailCliente,
                                List<String> nombresProductos,
@@ -35,14 +30,7 @@ public class GestorPedidos {
         double impuesto = (subtotal - descuento) * 0.12;
         double total = subtotal - descuento + impuesto;
 
-        try {
-            Statement stmt = conexionBD.createStatement();
-            String sql = "INSERT INTO pedidos (cliente, total) VALUES ('"
-                    + nombreCliente + "', " + total + ")";
-            stmt.executeUpdate(sql);
-        } catch (SQLException e) {
-            System.out.println("Error al guardar el pedido: " + e.getMessage());
-        }
+        servicioBD.guardarPedido(nombreCliente, total);
 
         try {
             FileWriter writer = new FileWriter("factura_" + nombreCliente + ".txt");
@@ -77,13 +65,7 @@ public class GestorPedidos {
             return;
         }
 
-        try {
-            Statement stmt = conexionBD.createStatement();
-            String sql = "DELETE FROM pedidos WHERE id = " + idPedido;
-            stmt.executeUpdate(sql);
-        } catch (SQLException e) {
-            System.out.println("Error al cancelar el pedido: " + e.getMessage());
-        }
+        servicioBD.eliminarPedido(idPedido);
 
         System.out.println("Enviando correo a " + emailCliente + "...");
         System.out.println("Asunto: Cancelacion de pedido");
