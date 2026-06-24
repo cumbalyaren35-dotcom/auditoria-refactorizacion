@@ -16,18 +16,19 @@ public class GestorPedidos {
                                List<Double> preciosProductos,
                                List<Integer> cantidades,
                                String tipoCliente) {
-        if (nombreCliente == null || nombreCliente.trim().isEmpty()) {
-            System.out.println("Error: nombre de cliente invalido");
+        try {
+
+            ValidadorCliente.validar(nombreCliente, emailCliente);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
             return;
         }
-        if (emailCliente == null || !emailCliente.contains("@")) {
-            System.out.println("Error: email invalido");
-            return;
-        }
+
         double subtotal = 0;
         for (int i = 0; i < nombresProductos.size(); i++) {
             subtotal += preciosProductos.get(i) * cantidades.get(i);
         }
+
         double descuento = 0;
         if (tipoCliente.equals("VIP")) {
             descuento = subtotal * 0.20;
@@ -38,8 +39,10 @@ public class GestorPedidos {
         } else if (tipoCliente.equals("NUEVO")) {
             descuento = 0;
         }
+
         double impuesto = (subtotal - descuento) * 0.12;
         double total = subtotal - descuento + impuesto;
+
         try {
             Statement stmt = conexionBD.createStatement();
             String sql = "INSERT INTO pedidos (cliente, total) VALUES ('"
@@ -48,6 +51,7 @@ public class GestorPedidos {
         } catch (SQLException e) {
             System.out.println("Error al guardar el pedido: " + e.getMessage());
         }
+
         try {
             FileWriter writer = new FileWriter("factura_" + nombreCliente + ".txt");
             writer.write("FACTURA\n");
@@ -64,6 +68,7 @@ public class GestorPedidos {
         } catch (IOException e) {
             System.out.println("Error al generar la factura: " + e.getMessage());
         }
+
         System.out.println("Enviando correo a " + emailCliente + "...");
         System.out.println("Asunto: Confirmacion de pedido");
         System.out.println("Cuerpo: Estimado " + nombreCliente + ", su pedido por $"
@@ -71,15 +76,15 @@ public class GestorPedidos {
         System.out.println("[LOG] Pedido procesado para " + nombreCliente
                 + " - Total: " + total);
     }
+
     public void cancelarPedido(String nombreCliente, String emailCliente, int idPedido) {
-        if (nombreCliente == null || nombreCliente.trim().isEmpty()) {
-            System.out.println("Error: nombre de cliente invalido");
+        try {
+            ValidadorCliente.validar(nombreCliente, emailCliente);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
             return;
         }
-        if (emailCliente == null || !emailCliente.contains("@")) {
-            System.out.println("Error: email invalido");
-            return;
-        }
+
         try {
             Statement stmt = conexionBD.createStatement();
             String sql = "DELETE FROM pedidos WHERE id = " + idPedido;
@@ -87,6 +92,7 @@ public class GestorPedidos {
         } catch (SQLException e) {
             System.out.println("Error al cancelar el pedido: " + e.getMessage());
         }
+
         System.out.println("Enviando correo a " + emailCliente + "...");
         System.out.println("Asunto: Cancelacion de pedido");
         System.out.println("Cuerpo: Estimado " + nombreCliente + ", su pedido #"
