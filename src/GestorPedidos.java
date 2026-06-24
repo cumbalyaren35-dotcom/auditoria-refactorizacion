@@ -12,9 +12,7 @@ public class GestorPedidos {
         this.servicioNotificacion = new ServicioNotificacion();
     }
     public void procesarPedido(String nombreCliente, String emailCliente,
-                               List<String> nombresProductos,
-                               List<Double> preciosProductos,
-                               List<Integer> cantidades,
+                               List<ItemPedido> items,
                                String tipoCliente) {
         try {
 
@@ -25,8 +23,8 @@ public class GestorPedidos {
         }
 
         double subtotal = 0;
-        for (int i = 0; i < nombresProductos.size(); i++) {
-            subtotal += preciosProductos.get(i) * cantidades.get(i);
+        for (ItemPedido item : items) {
+            subtotal += item.getSubtotal();
         }
 
         TipoCliente tipo = TipoCliente.obtenerPorNombre(tipoCliente);
@@ -37,8 +35,7 @@ public class GestorPedidos {
 
         servicioBD.guardarPedido(nombreCliente, total);
 
-        servicioFacturacion.generarFacturaTexto(nombreCliente, nombresProductos, preciosProductos,
-                cantidades, subtotal, descuento, impuesto, total);
+        servicioFacturacion.generarFacturaTexto(nombreCliente, items, subtotal, descuento, impuesto, total);
 
         servicioNotificacion.enviarCorreoConfirmacion(emailCliente, nombreCliente, total);
     }

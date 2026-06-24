@@ -4,17 +4,16 @@ import java.util.List;
 
 public class ServicioFacturacion {
 
-    public void generarFacturaTexto(String nombreCliente, List<String> nombresProductos,
-                                    List<Double> preciosProductos, List<Integer> cantidades,
+    public void generarFacturaTexto(String nombreCliente, List<ItemPedido> items,
                                     double subtotal, double descuento, double impuesto, double total) {
         try {
             FileWriter writer = new FileWriter("factura_" + nombreCliente + ".txt");
             writer.write("FACTURA\n");
             writer.write("Cliente: " + nombreCliente + "\n");
 
-            for (int i = 0; i < nombresProductos.size(); i++) {
-                writer.write(nombresProductos.get(i) + " x" + cantidades.get(i)
-                        + " = $" + (preciosProductos.get(i) * cantidades.get(i)) + "\n");
+            for (ItemPedido item : items) {
+                writer.write(item.getNombre() + " x" + item.getCantidad()
+                        + " = $" + item.getSubtotal() + "\n");
             }
 
             writer.write("Subtotal: $" + subtotal + "\n");

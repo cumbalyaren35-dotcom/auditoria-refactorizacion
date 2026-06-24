@@ -20,29 +20,29 @@ public class Main {
         System.out.print("Tipo de cliente (VIP, FRECUENTE, REGULAR, NUEVO): ");
         String tipoCliente = scanner.nextLine().toUpperCase().trim();
 
-
-        List<String> productos = new ArrayList<>();
-        List<Double> precios = new ArrayList<>();
-        List<Integer> cantidades = new ArrayList<>();
+        List<ItemPedido> items = new ArrayList<>();
 
         String continuar = "S";
         while (continuar.equalsIgnoreCase("S")) {
             System.out.println("\n--- Agregar Producto ---");
             System.out.print("Nombre del producto: ");
-            productos.add(scanner.nextLine());
+            String nombre = scanner.nextLine();
 
             System.out.print("Precio unitario: ");
-            precios.add(Double.parseDouble(scanner.nextLine()));
+            double precio = Double.parseDouble(scanner.nextLine());
 
             System.out.print("Cantidad: ");
-            cantidades.add(Integer.parseInt(scanner.nextLine()));
+            int cantidad = Integer.parseInt(scanner.nextLine());
+
+            items.add(new ItemPedido(nombre, precio, cantidad));
 
             System.out.print("¿Desea agregar otro producto? (S/N): ");
             continuar = scanner.nextLine();
         }
 
         System.out.println("\n--- PROCESANDO PEDIDO ---");
-        gestor.procesarPedido(cliente, email, productos, precios, cantidades, tipoCliente);
+
+        gestor.procesarPedido(cliente, email, items, tipoCliente);
 
         System.out.println("\n--- ¿DESEA PROBAR CANCELAR UN PEDIDO? (S/N) ---");
         String respuestaCancelacion = scanner.nextLine();
