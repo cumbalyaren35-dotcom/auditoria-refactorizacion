@@ -3,8 +3,11 @@ import java.io.*;
 import java.sql.*;
 public class GestorPedidos {
     private final ServicioBaseDatos servicioBD;
+    private final ServicioFacturacion servicioFacturacion;
+
     public GestorPedidos() {
         this.servicioBD = new ServicioBaseDatos();
+        this.servicioFacturacion = new ServicioFacturacion();
     }
     public void procesarPedido(String nombreCliente, String emailCliente,
                                List<String> nombresProductos,
@@ -32,22 +35,8 @@ public class GestorPedidos {
 
         servicioBD.guardarPedido(nombreCliente, total);
 
-        try {
-            FileWriter writer = new FileWriter("factura_" + nombreCliente + ".txt");
-            writer.write("FACTURA\n");
-            writer.write("Cliente: " + nombreCliente + "\n");
-            for (int i = 0; i < nombresProductos.size(); i++) {
-                writer.write(nombresProductos.get(i) + " x" + cantidades.get(i)
-                        + " = $" + (preciosProductos.get(i) * cantidades.get(i)) + "\n");
-            }
-            writer.write("Subtotal: $" + subtotal + "\n");
-            writer.write("Descuento: $" + descuento + "\n");
-            writer.write("Impuesto: $" + impuesto + "\n");
-            writer.write("TOTAL: $" + total + "\n");
-            writer.close();
-        } catch (IOException e) {
-            System.out.println("Error al generar la factura: " + e.getMessage());
-        }
+        servicioFacturacion.generarFacturaTexto(nombreCliente, nombresProductos, preciosProductos,
+                cantidades, subtotal, descuento, impuesto, total);
 
         System.out.println("Enviando correo a " + emailCliente + "...");
         System.out.println("Asunto: Confirmacion de pedido");
